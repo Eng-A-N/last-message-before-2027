@@ -395,7 +395,7 @@ footer{position:relative;z-index:2;text-align:center;padding:26px 20px 36px;colo
   <div class="ge" id="ge">🎁</div><h3 id="gt"></h3>
   <input type="text" id="gname" maxlength="30" placeholder="اكتب اسمك عشان يظهر على الكارت (اختياري)" aria-label="اسمك">
   <img class="cardprev" id="gimg" alt="كارت الهدية">
-  <div class="row"><button type="button" class="btn" id="gsave">💾 احفظ الكارت</button><button type="button" class="btn ghost" id="gshare">📤 شارك</button></div>
+  <div class="row"><button type="button" class="btn" id="gsave">💾 احفظ الكارت</button><button type="button" class="btn ghost" id="gshare">📤 شارك</button><button type="button" class="btn ghost" id="gnew">🔄 كارت تاني</button></div>
   <div class="days" id="days"></div>
   <button type="button" class="btn ghost" id="gok">إغلاق</button>
 </div></div>
@@ -666,9 +666,10 @@ async function deliver(){
     else { say(`وصلتني رسالتك${who}! ❤️`, 4600); setTimeout(()=>say('كلامك فرّحني وهفضل فاكره.. شكراً من قلبي 🥹', 4200), 3200); }
     await wait(1100);
     if (!isDemo){ const ok = $('#ok'); $('#oks').textContent = name ? `شكراً يا ${name.split(/\s+/)[0]}.. كلامك وصل ومؤثر معانا ❤️` : 'كلامك وصل ومؤثر معانا.. شكراً من قلبنا ❤️'; ok.classList.add('on'); celebrate(8); emit(16,'#palm',2.4); [523,659,784,1046,1319].forEach((f,i)=>setTimeout(()=>pop(f,.08), i*110)); setTimeout(()=>ok.classList.remove('on'), 2800); await wait(1200); }
+    msg.value = ''; cnt.textContent = '0 / 1200'; $('#meter').style.width = '0'; prevLen = 0; syncChip();
     $('#formbox').hidden = true; $('#done').hidden = false;
     $('#dt').textContent = isDemo ? 'وضع تجريبي' : 'وصلت للمستر!';
-    $('#dp').textContent = isDemo ? 'الرسالة ماتبعتتش لحد. بعد ما الإيميل يتحط في الملف هتوصل فعلاً.' : `رسالتك وصلت لمستر عبدالفتاح فعلاً ✅ شكراً${name ? ' يا '+name.split(/\s+/)[0] : ''} إنك كنت جزء من رحلتنا.. كلامك دايماً مؤثر معانا وهيفضل معاه، وبنقدّره من قلبنا ❤️`;
+    $('#dp').textContent = isDemo ? 'الرسالة ماتبعتتش لحد. بعد ما الإيميل يتحط في الملف هتوصل فعلاً.' : `رسالتك وصلت لمستر عبدالفتاح فعلاً ✅ كلامك مهم عنده${name ? ' يا '+name.split(/\s+/)[0] : ''}، وشكراً على وقتك وعلى كل كلمة حلوة كتبتها. وجودك في رحلتنا فرق معانا، وهيفضل فاكره دايماً ❤️`;
   }catch(e){
     chip.classList.remove('gone'); chip.style.transition = ''; chip.style.transform = ''; chip.style.opacity = ''; target = Math.min(lvl,1);
     const m = String((e&&e.message)||'');
@@ -837,15 +838,26 @@ function giftFx(k){
 const gm = $('#gm');
 const GP = ['فخور بيك أوي.','فخور بكل خطوة عملتها.','بتعمل حاجات تفرّح القلب.','شايف مجهودك وفخور بيه.','إنت أحسن من ما بتتخيل.','بتعدّي أي صعب بإصرارك.','وأنا فخور إني معاك.','وجودك فرق معايا.','كل يوم بتكبر قدامي.','إنت اللي بتخلّيني فخور.','مجهودك عمره ما بيضيع.','فخور بيك دايماً.'];
 const GCOL = ['#4dffc0','#ff8fb1','#ffcf6b','#6ee7ff','#ff9d5c','#ffd84d','#c3adff','#ff5d8f','#7dffa8','#6ee7ff','#ffb347','#ffcf6b'];
+const GX2 = ['بدأنا العدّ التنازلي.. وكل يوم عندي ليك مفاجأة صغيرة.','ولا يوم نسيت حد منكم.. كل وش فيكم محفور في دماغي.','مش بقولها مجاملة.. إنت فعلاً مميز بطريقتك.','اقعد دقيقة وفكّر في كل اللي عملته السنة دي.. كتير أوي.','الصعب بيخلّيك أقوى.. وإنت أقوى بكتير مما تفتكر.','أحلى حاجة في الحصص الضحك اللي بيخلّينا نكمّل.','حلمك مش كبير عليك.. ابدأ بخطوة وأنا معاك.','كلامكم بيفرق معايا أكتر مما تتخيلوا.','السنة الجاية فرصة جديدة.. استغلها كويس.','كلمتك عندي بتفرق.. ابعتها قبل ما السنة تخلص.','الليلة آخر فرصة.. كلمة منك هتفرّحني.','سنة جديدة سعيدة.. وأنا فخور بكل واحد فيكم.'];
+const GX3 = ['خطوة صغيرة النهارده.. بداية حاجة كبيرة بكرة.','يمكن مش بقولها كتير.. بس أنا شايفك وفخور بيك.','اللي بتعمله مش بيعدّي من غير ما أشوفه.','السنة كانت طويلة.. إنت تستاهل ترتاح وتفتخر.','ماتستسلمش.. الفرق بين النجاح والفشل خطوة زيادة.','افتكر الضحك ده.. وخليه يسندك وقت التعب.','اكتب هدفك واحفظه.. السنة الجاية هتشكرني.','شكراً إنك مكمّل معايا.. دايماً بينا كيمياء.','اللي بيعافر بيوصل.. وإنت من اللي بيوصلوا.','لسه فيه أيام.. اكتب اللي في قلبك.','قرّبنا على الختام.. خليها كلمة حلوة.','عام جديد وأحلام أكبر.. وأنا جنبك.'];
+const GCOLS = ['#4dffc0','#ff8fb1','#ffcf6b','#6ee7ff','#ff9d5c','#c3adff','#7dffa8','#ff5d8f','#ffd84d','#8fb8ff'];
+const GEMO = ['💛','✨','🌟','💫','🫶','💚','🧡'];
+let gVar = null;
+function newVar(i){
+  const lastKey = 'k26last'; const last = store.get(lastKey) || '';
+  let v, tries = 0;
+  do { v = { x: pick([GIFTS[i].x, GX2[i], GX3[i]]), p: pick(GP), col: pick(GCOLS), emo: pick(GEMO), gx: rnd(.2,.8), tilt: rnd(0,1) }; tries++; } while (tries<6 && (v.x+v.col) === last);
+  store.set(lastKey, v.x+v.col); return v;
+}
 let gName = (store.get('k26name')||'').toString(), gBlob = null, gCur = 0;
 $('#gname').value = gName;
 function wrapT(g, text, maxW){ const w = text.split(/\s+/), L = []; let cur = ''; for (const x of w){ const t = cur ? cur+' '+x : x; if (g.measureText(t).width > maxW && cur){ L.push(cur); cur = x; } else cur = t; } if (cur) L.push(cur); return L; }
 async function giftCard(i, name){
-  const G = GIFTS[i], col = GCOL[i % GCOL.length];
+  const G = GIFTS[i], V = gVar || (gVar = newVar(i)), col = V.col;
   const c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const g = c.getContext('2d');
   try{ await Promise.race([Promise.all([document.fonts.load('900 60px Cairo'), document.fonts.load('700 60px "Reem Kufi"')]), new Promise(r=>setTimeout(r,1200))]); }catch(_){}
   const bg = g.createLinearGradient(0,0,0,1350); bg.addColorStop(0,'#0b3340'); bg.addColorStop(1,'#04121a'); g.fillStyle = bg; g.fillRect(0,0,1080,1350);
-  const gl = g.createRadialGradient(540,900,40,540,900,640); gl.addColorStop(0,col+'77'); gl.addColorStop(1,'transparent'); g.fillStyle = gl; g.fillRect(0,0,1080,1350);
+  const gl = g.createRadialGradient(V.gx*1080,900,40,V.gx*1080,900,640); gl.addColorStop(0,col+'77'); gl.addColorStop(1,'transparent'); g.fillStyle = gl; g.fillRect(0,0,1080,1350);
   g.fillStyle = col+'26'; for(let k=0;k<44;k++){ g.beginPath(); g.arc(Math.random()*1080, Math.random()*1350, 3+Math.random()*15, 0, 7); g.fill(); }
   g.strokeStyle = col+'66'; g.lineWidth = 4; g.beginPath(); g.roundRect(28,28,1024,1294,44); g.stroke();
   const img = $('#timg'), iw = 800, ih = iw*758/760; g.drawImage(img, 140, 1350-ih+70, iw, ih);
@@ -854,9 +866,9 @@ async function giftCard(i, name){
   g.font = '110px serif'; g.fillStyle = '#fff'; g.fillText(G.e, 540, 122);
   g.fillStyle = col; g.font = '800 38px Cairo, sans-serif'; g.fillText(`هدية اليوم ${i+1} من ${GIFTS.length}`, 540, 218);
   g.fillStyle = '#ffffff'; g.font = '900 74px Cairo, sans-serif'; g.fillText(G.t, 540, 296);
-  g.fillStyle = col; g.font = '800 50px Cairo, sans-serif'; g.fillText(name ? `إلى ${name} 💛` : 'إلى بطل من أبطالي 💛', 540, 388);
+  g.fillStyle = col; g.font = '800 50px Cairo, sans-serif'; g.fillText(name ? `إلى ${name} ${V.emo}` : `إلى بطل من أبطالي ${V.emo}`, 540, 388);
   g.fillStyle = '#eaf7f4'; g.font = '700 42px Cairo, sans-serif';
-  const lines = [...wrapT(g, G.x, 860), ...wrapT(g, GP[i % GP.length], 860)].slice(0,6);
+  const lines = [...wrapT(g, V.x, 860), ...wrapT(g, V.p, 860)].slice(0,6);
   lines.forEach((t,k)=> g.fillText(t, 540, 478 + k*62));
   g.fillStyle = '#ffffff'; g.font = '700 54px "Reem Kufi", Cairo, sans-serif'; g.fillText('دايماً بينا كيمياء ♥', 540, 1262);
   g.fillStyle = 'rgba(234,247,244,.75)'; g.font = '600 30px Cairo, sans-serif'; g.fillText(`— ${TN}`, 540, 1312);
@@ -877,9 +889,10 @@ function showGift(i){
   const d = $('#days'); d.innerHTML = '';
   GIFTS.forEach((_,k)=>{ const b = document.createElement('button'); b.type='button'; b.textContent = k>cur ? '🔒' : (k+1); b.disabled = k>cur; if (k===i) b.className='cur'; b.onclick = ()=>showGift(k); d.appendChild(b); });
   gm.classList.add('on'); seen.add(i); store.set('k26seen',[...seen]); $('#giftbtn').classList.toggle('new', !seen.has(cur));
-  $('#gimg').removeAttribute('src'); renderGift(i);
+  gVar = newVar(i); $('#gimg').removeAttribute('src'); renderGift(i);
   pop(660,.06); setTimeout(()=>pop(990,.06),130); giftFx(g.fx);
 }
+$('#gnew').addEventListener('click', ()=>{ gVar = newVar(gCur); renderGift(gCur); pop(740,.05); });
 $('#gsave').addEventListener('click', ()=>{ if (!gBlob) return; const a = document.createElement('a'); a.href = URL.createObjectURL(gBlob); a.download = `hedya-${gCur+1}.png`; document.body.appendChild(a); a.click(); a.remove(); });
 $('#gshare').addEventListener('click', async ()=>{
   if (!gBlob) return; const file = new File([gBlob], `hedya-${gCur+1}.png`, {type:'image/png'});
