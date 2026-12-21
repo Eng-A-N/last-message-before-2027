@@ -400,7 +400,7 @@ footer{position:relative;z-index:2;text-align:center;padding:26px 20px 36px;colo
   <button type="button" class="btn ghost" id="gok">إغلاق</button>
 </div></div>
 
-<div id="ok" aria-live="polite"><div class="okc"><div class="okh">💌</div><b>اتسلّمت للمستر ✓</b><span>الرسالة وصلت.. شكراً من قلبنا ❤️</span></div></div>
+<div id="ok" aria-live="polite"><div class="okc"><div class="okh">💌</div><b>اتسلّمت للمستر ✓</b><span id="oks">الرسالة وصلت.. شكراً من قلبنا ❤️</span></div></div>
 
 <footer>
   <div class="tagline">دايماً بينا كيمياء <span>♥</span></div>
@@ -693,10 +693,10 @@ async function deliver(){
     if (isDemo){ say('ده وضع تجريبي.. الرسالة ماتبعتتش', 5200); }
     else { say(`وصلتني رسالتك${who}! ❤️`, 4600); setTimeout(()=>say('كلامك فرّحني وهفضل فاكره.. شكراً من قلبي 🥹', 4200), 3200); }
     await wait(1100);
-    if (!isDemo){ const ok = $('#ok'); ok.classList.add('on'); celebrate(8); emit(16,'#palm',2.4); [523,659,784,1046,1319].forEach((f,i)=>setTimeout(()=>pop(f,.08), i*110)); setTimeout(()=>ok.classList.remove('on'), 2800); await wait(1200); }
+    if (!isDemo){ const ok = $('#ok'); $('#oks').textContent = name ? `شكراً يا ${name.split(/\s+/)[0]}.. كلامك وصل ومؤثر معانا ❤️` : 'كلامك وصل ومؤثر معانا.. شكراً من قلبنا ❤️'; ok.classList.add('on'); celebrate(8); emit(16,'#palm',2.4); [523,659,784,1046,1319].forEach((f,i)=>setTimeout(()=>pop(f,.08), i*110)); setTimeout(()=>ok.classList.remove('on'), 2800); await wait(1200); }
     $('#formbox').hidden = true; $('#done').hidden = false;
     $('#dt').textContent = isDemo ? 'وضع تجريبي' : 'وصلت للمستر!';
-    $('#dp').textContent = isDemo ? 'الرسالة ماتبعتتش لحد. بعد ما الإيميل يتحط في الملف هتوصل فعلاً.' : 'رسالتك في إيد المستر دلوقتي. شكراً إنك كتبتها.';
+    $('#dp').textContent = isDemo ? 'الرسالة ماتبعتتش لحد. بعد ما الإيميل يتحط في الملف هتوصل فعلاً.' : `رسالتك وصلت لمستر عبدالفتاح فعلاً ✅ شكراً${name ? ' يا '+name.split(/\s+/)[0] : ''} إنك كنت جزء من رحلتنا.. كلامك دايماً مؤثر معانا وهيفضل معاه، وبنقدّره من قلبنا ❤️`;
   }catch(e){
     chip.classList.remove('gone'); chip.style.transition = ''; chip.style.transform = ''; chip.style.opacity = ''; target = Math.min(lvl,1);
     const m = String((e&&e.message)||'');
