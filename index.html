@@ -844,10 +844,10 @@ const GCOLS = ['#4dffc0','#ff8fb1','#ffcf6b','#6ee7ff','#ff9d5c','#c3adff','#7df
 const GEMO = ['💛','✨','🌟','💫','🫶','💚','🧡'];
 let gVar = null;
 function newVar(i){
-  const lastKey = 'k26last'; const last = store.get(lastKey) || '';
-  let v, tries = 0;
-  do { v = { x: pick([GIFTS[i].x, GX2[i], GX3[i]]), p: pick(GP), col: pick(GCOLS), emo: pick(GEMO), gx: rnd(.2,.8), tilt: rnd(0,1) }; tries++; } while (tries<6 && (v.x+v.col) === last);
-  store.set(lastKey, v.x+v.col); return v;
+  const last = store.get('k26last') || {};
+  const xs = [GIFTS[i].x, GX2[i], GX3[i]].filter(t=>t!==last.x), ps = GP.filter(t=>t!==last.p), cs = GCOLS.filter(c=>c!==last.col);
+  const v = { x: pick(xs), p: pick(ps), col: pick(cs), emo: pick(GEMO), gx: rnd(.2,.8) };
+  store.set('k26last', {x:v.x, p:v.p, col:v.col}); return v;
 }
 let gName = (store.get('k26name')||'').toString(), gBlob = null, gCur = 0;
 $('#gname').value = gName;
@@ -916,21 +916,25 @@ setInterval(()=>{
 
 /* ---- كارت المشاركة ---- */
 let cardBlob = null, lastWho = '', lastMood = '#ffcf6b';
+const THX = ['كلامك مهم عندي، وشكراً على وقتك وعلى كل كلمة حلوة كتبتها.','وصلتني كلمتك.. وفرّحتني أكتر مما تتخيل.','شكراً إنك فكّرت فيا وكتبتلي.. كلامك هيفضل معايا.','كل كلمة منك وصلت لقلبي.. شكراً من كل قلبي.','وجودك في رحلتنا فرق معايا، وكلامك ده أحلى ختام لسنتي.','مش هنسى كلامك ده.. شكراً إنك كنت جزء من السنة دي.'];
 async function makeCard(name, color){
   const c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const g = c.getContext('2d');
   try{ await Promise.race([Promise.all([document.fonts.load('900 60px Cairo'), document.fonts.load('700 60px "Reem Kufi"')]), new Promise(r=>setTimeout(r,1200))]); }catch(_){}
   const bg = g.createLinearGradient(0,0,0,1350); bg.addColorStop(0,'#0b3340'); bg.addColorStop(1,'#04121a'); g.fillStyle = bg; g.fillRect(0,0,1080,1350);
-  const gl = g.createRadialGradient(540,800,40,540,800,620); gl.addColorStop(0,color+'88'); gl.addColorStop(1,'transparent'); g.fillStyle = gl; g.fillRect(0,0,1080,1350);
-  g.fillStyle = color+'22'; for(let i=0;i<40;i++){ g.beginPath(); g.arc(Math.random()*1080, Math.random()*1350, 4+Math.random()*16, 0, 7); g.fill(); }
-  const img = $('#timg'); const iw = 980, ih = iw*758/760; g.drawImage(img, 50, 1350-ih+30, iw, ih);
-  const fade = g.createLinearGradient(0,1150,0,1350); fade.addColorStop(0,'transparent'); fade.addColorStop(1,'#04121a'); g.fillStyle = fade; g.fillRect(0,1100,1080,250);
+  const gl = g.createRadialGradient(540,900,40,540,900,640); gl.addColorStop(0,color+'88'); gl.addColorStop(1,'transparent'); g.fillStyle = gl; g.fillRect(0,0,1080,1350);
+  g.fillStyle = color+'26'; for(let k=0;k<44;k++){ g.beginPath(); g.arc(Math.random()*1080, Math.random()*1350, 3+Math.random()*15, 0, 7); g.fill(); }
+  g.strokeStyle = color+'66'; g.lineWidth = 4; g.beginPath(); g.roundRect(28,28,1024,1294,44); g.stroke();
+  const img = $('#timg'), iw = 800, ih = iw*758/760; g.drawImage(img, 140, 1350-ih+70, iw, ih);
+  const fade = g.createLinearGradient(0,1130,0,1350); fade.addColorStop(0,'transparent'); fade.addColorStop(1,'#04121a'); g.fillStyle = fade; g.fillRect(0,1100,1080,250);
   g.direction='rtl'; g.textAlign='center'; g.textBaseline='middle';
-  g.fillStyle = '#eaf7f4'; g.font = '900 78px Cairo, sans-serif'; g.fillText('كلمة قبل نهاية 2026', 540, 120);
-  g.fillStyle = color; g.font = '800 46px Cairo, sans-serif';
-  const who = name ? name.split(/\s+/)[0] : 'طالب';
-  g.fillText(`${who} كتب كلمة من قلبه`, 540, 215); g.fillText(`لـ ${TN} 💌`, 540, 280);
-  g.fillStyle = '#ffffff'; g.font = '700 64px "Reem Kufi", Cairo, sans-serif'; g.fillText('دايماً بينا كيمياء ♥', 540, 1255);
-  g.fillStyle = 'rgba(234,247,244,.7)'; g.font = '600 30px Cairo, sans-serif'; g.fillText('اكتب كلمتك قبل 31 ديسمبر', 540, 1308);
+  const who = name ? name.split(/\s+/)[0] : '';
+  g.font = '110px serif'; g.fillStyle = '#fff'; g.fillText('💌', 540, 122);
+  g.fillStyle = color; g.font = '800 40px Cairo, sans-serif'; g.fillText('كارت شكر من ' + TN, 540, 222);
+  g.fillStyle = '#ffffff'; g.font = '900 80px Cairo, sans-serif'; g.fillText(who ? `شكراً يا ${who} 💛` : 'شكراً يا بطل 💛', 540, 312);
+  g.fillStyle = '#eaf7f4'; g.font = '700 44px Cairo, sans-serif';
+  wrapT(g, pick(THX), 860).slice(0,3).forEach((t,k)=> g.fillText(t, 540, 410 + k*66));
+  g.fillStyle = '#ffffff'; g.font = '700 54px "Reem Kufi", Cairo, sans-serif'; g.fillText('دايماً بينا كيمياء ♥', 540, 1262);
+  g.fillStyle = 'rgba(234,247,244,.75)'; g.font = '600 30px Cairo, sans-serif'; g.fillText(`— ${TN}`, 540, 1312);
   return new Promise(r=>c.toBlob(b=>r(b),'image/png'));
 }
 async function buildCard(){
@@ -940,7 +944,7 @@ async function buildCard(){
 $('#shareBtn').addEventListener('click', async ()=>{
   if (!cardBlob) await buildCard();
   const file = new File([cardBlob], 'kelma-2026.png', {type:'image/png'});
-  const text = `كتبت كلمة لـ ${TN} قبل نهاية 2026 💌 اكتب كلمتك إنت كمان:\n${location.href.split('#')[0]}`;
+  const text = `وصلني كارت شكر من ${TN} 💌 اكتب كلمتك إنت كمان قبل نهاية 2026:\n${location.href.split('#')[0]}`;
   try{ if (navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], text}); return; } }catch(e){ if (e && e.name==='AbortError') return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(cardBlob); a.download = 'kelma-2026.png'; document.body.appendChild(a); a.click(); a.remove();
 });
