@@ -276,6 +276,9 @@ footer{position:relative;z-index:2;text-align:center;padding:26px 20px 36px;colo
 
 #gname{width:100%;margin:6px 0 4px;padding:11px 14px;border-radius:13px;border:1px solid var(--line);background:rgba(3,14,19,.6);color:var(--ink);font:inherit;font-size:14px;text-align:center}
 .gcard .ge{font-size:46px}.gcard .cardprev{width:min(250px,72%)}.gcard .days{margin-top:14px}
+
+#failbar{position:fixed;left:12px;right:12px;top:12px;z-index:80;padding:14px 16px;border-radius:16px;background:#3a1020;border:1px solid #ff5d8f;color:#ffd6e1;font-weight:800;font-size:15px;line-height:1.7;display:none;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+#failbar.on{display:block;animation:okin .3s ease-out}
 </style>
 </head>
 <body>
@@ -400,6 +403,7 @@ footer{position:relative;z-index:2;text-align:center;padding:26px 20px 36px;colo
   <button type="button" class="btn ghost" id="gok">إغلاق</button>
 </div></div>
 
+<div id="failbar" role="alert"></div>
 <div id="ok" aria-live="polite"><div class="okc"><div class="okh">💌</div><b>اتسلّمت للمستر ✓</b><span id="oks">الرسالة وصلت.. شكراً من قلبنا ❤️</span></div></div>
 
 <footer>
@@ -647,37 +651,45 @@ async function deliver(){
     chip.style.transform = `translate(${dx}px,${dy}px) scale(.12) rotate(540deg)`; chip.style.opacity = '0';
   }
   const name = $('#name').value.trim();
-  try{
-    const send = isDemo ? new Promise(r=>setTimeout(r,700)) : fetch('https://formsubmit.co/ajax/' + encodeURIComponent(CONFIG.EMAIL), {
+  const cls = $('#cls').value.trim(), mood = state.mood, first = name ? name.split(/\s+/)[0] : '';
+  // الإرسال بيبدأ فوراً في الخلفية، والشاشة بتتجاوب في نفس اللحظة
+  const send = isDemo ? new Promise(r=>setTimeout(r,700)) : Promise.race([
+    fetch('https://formsubmit.co/ajax/' + encodeURIComponent(CONFIG.EMAIL), {
       method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'},
-      body: JSON.stringify({ 'الرسالة': text, 'الاسم': name || 'مجهول', 'السنتر / المجموعة': $('#cls').value.trim() || '—',
-        'الإحساس': state.mood, _subject: 'رسالة جديدة للمستر 💌', _template: 'table', _captcha: 'false' })
-    }).then(async res=>{ const d = await res.json().catch(()=>({})); if (!res.ok || String(d.success)==='false') throw new Error(String(d.message||'failed')); });
-    const timeout = new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')), 20000));
-    await Promise.race([Promise.all([send, wait(700)]), timeout]);
-    state.sent = true; chip.classList.add('gone');
-    // الدورق يفيض
-    target = 1.13; ripple(); spill(); shock(); setTimeout(()=>shock(),250); setTimeout(()=>shock(),500);
-    emit(34,'#mouth',1.6); emit(14,'#palm'); bigHeart(); celebrate(6);
-    const t = $('#teacher'); t.classList.remove('happy'); void t.offsetWidth; t.classList.add('happy'); if ($('#timgHeart')) t.classList.add('heart');
-    [523,659,784,1046].forEach((f,i)=>setTimeout(()=>pop(f,.07), i*110));
-    const who = name ? ` يا ${name.split(/\s+/)[0]}` : ' يا بطل';
-    if (isDemo){ say('ده وضع تجريبي.. الرسالة ماتبعتتش', 5200); }
-    else { say(`وصلتني رسالتك${who}! ❤️`, 4600); setTimeout(()=>say('كلامك فرّحني وهفضل فاكره.. شكراً من قلبي 🥹', 4200), 3200); }
-    await wait(1100);
-    if (!isDemo){ const ok = $('#ok'); $('#oks').textContent = name ? `شكراً يا ${name.split(/\s+/)[0]}.. كلامك وصل ومؤثر معانا ❤️` : 'كلامك وصل ومؤثر معانا.. شكراً من قلبنا ❤️'; ok.classList.add('on'); celebrate(8); emit(16,'#palm',2.4); [523,659,784,1046,1319].forEach((f,i)=>setTimeout(()=>pop(f,.08), i*110)); setTimeout(()=>ok.classList.remove('on'), 2800); await wait(1200); }
-    msg.value = ''; cnt.textContent = '0 / 1200'; $('#meter').style.width = '0'; prevLen = 0; syncChip();
+      body: JSON.stringify({ 'الرسالة': text, 'الاسم': name || 'مجهول', 'السنتر / المجموعة': cls || '—',
+        'الإحساس': mood, _subject: 'رسالة جديدة للمستر 💌', _template: 'table', _captcha: 'false' })
+    }).then(async res=>{ const d = await res.json().catch(()=>({})); if (!res.ok || String(d.success)==='false') throw new Error(String(d.message||'failed')); }),
+    new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')), 25000))
+  ]);
+  state.sent = true; chip.classList.add('gone');
+  msg.value = ''; cnt.textContent = '0 / 1200'; $('#meter').style.width = '0'; prevLen = 0; syncChip();
+  target = 1.13; ripple(); spill(); shock(); setTimeout(()=>shock(),250); setTimeout(()=>shock(),500);
+  emit(30,'#mouth',1.6); emit(12,'#palm'); bigHeart(); celebrate(6);
+  const t = $('#teacher'); t.classList.remove('happy'); void t.offsetWidth; t.classList.add('happy'); if ($('#timgHeart')) t.classList.add('heart');
+  [523,659,784,1046].forEach((f,i)=>setTimeout(()=>pop(f,.07), i*110));
+  const who = first ? ` يا ${first}` : ' يا بطل';
+  if (isDemo){ say('ده وضع تجريبي.. الرسالة ماتبعتتش', 5200); }
+  else { say(`وصلتني رسالتك${who}! ❤️`, 4000); setTimeout(()=>say('كلامك فرّحني وهفضل فاكره.. شكراً من قلبي 🥹', 3600), 2600); }
+  if (!isDemo){ const ok = $('#ok'); $('#oks').textContent = first ? `شكراً يا ${first}.. كلامك وصل ومؤثر معانا ❤️` : 'كلامك وصل ومؤثر معانا.. شكراً من قلبنا ❤️'; ok.classList.add('on'); celebrate(6); [523,659,784,1046,1319].forEach((f,i)=>setTimeout(()=>pop(f,.08), i*110)); setTimeout(()=>ok.classList.remove('on'), 2000); }
+  setTimeout(()=>{
+    if (!state.sent) return;
     $('#formbox').hidden = true; $('#done').hidden = false;
     $('#dt').textContent = isDemo ? 'وضع تجريبي' : 'وصلت للمستر!';
-    $('#dp').textContent = isDemo ? 'الرسالة ماتبعتتش لحد. بعد ما الإيميل يتحط في الملف هتوصل فعلاً.' : `رسالتك وصلت لمستر عبدالفتاح فعلاً ✅ كلامك مهم عنده${name ? ' يا '+name.split(/\s+/)[0] : ''}، وشكراً على وقتك وعلى كل كلمة حلوة كتبتها. وجودك في رحلتنا فرق معانا، وهيفضل فاكره دايماً ❤️`;
-  }catch(e){
+    $('#dp').textContent = isDemo ? 'الرسالة ماتبعتتش لحد. بعد ما الإيميل يتحط في الملف هتوصل فعلاً.' : `رسالتك وصلت لمستر عبدالفتاح فعلاً ✅ كلامك مهم عنده${first ? ' يا '+first : ''}، وشكراً على وقتك وعلى كل كلمة حلوة كتبتها. وجودك في رحلتنا فرق معانا، وهيفضل فاكره دايماً ❤️`;
+  }, 900);
+  state.busy = false;
+  // لو الإرسال فشل فعلاً: نرجّع الرسالة وننبّه الطالب
+  send.catch(e=>{
+    state.sent = false; $('#ok').classList.remove('on'); $('#done').hidden = true; $('#formbox').hidden = false;
     chip.classList.remove('gone'); chip.style.transition = ''; chip.style.transform = ''; chip.style.opacity = ''; target = Math.min(lvl,1);
+    msg.value = text; cnt.textContent = text.length + ' / 1200'; prevLen = text.length; target = Math.min(.94, text.length/CAP*.94); $('#meter').style.width = Math.min(100, text.length/CAP*100)+'%'; syncChip();
     const m = String((e&&e.message)||'');
-    if (/activat/i.test(m)) err.textContent = 'تمام، فاضل خطوة: افتحي إيميلك (وشوفي الـ Spam) واضغطي زرار التفعيل من FormSubmit، وبعدين ابعتي تاني.';
-    else if (location.protocol === 'file:') err.textContent = 'الإرسال مش بيشتغل من الملف مباشرة، لازم الموقع يتفتح من رابطه المنشور.';
-    else err.textContent = 'حصلت مشكلة في الإرسال، جرّب تاني كمان شوية (رسالتك لسه مكتوبة).';
-    say('معلش، حاول تاني', 2400);
-  }finally{ state.busy = false; }
+    let why = 'الرسالة ما اتبعتتش (النت أو الخدمة بطيئة). رسالتك لسه مكتوبة، اضغطي على الظرف تاني.';
+    if (/activat/i.test(m)) why = 'الرسالة ما اتبعتتش: لازم تفعّلي الإيميل من رسالة FormSubmit (شوفي الـ Spam) وبعدين تبعتي تاني.';
+    else if (location.protocol === 'file:') why = 'الإرسال مش بيشتغل من الملف مباشرة، لازم الموقع يتفتح من رابطه المنشور.';
+    err.textContent = why; const fb = $('#failbar'); fb.textContent = '⚠️ ' + why; fb.classList.add('on'); setTimeout(()=>fb.classList.remove('on'), 9000);
+    say('معلش، حاول تاني', 2400); $('#wiz').scrollIntoView({behavior:'smooth', block:'center'});
+  });
 }
 $('#again').addEventListener('click', ()=>{
   state.sent = false; msg.value = ''; $('#name').value=''; $('#cls').value=''; prevLen = 0; milestones.clear(); hintShown = false;
