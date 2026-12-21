@@ -7,7 +7,7 @@
 <meta property="og:title" content="كلمة قبل نهاية 2026 💌">
 <meta property="og:description" content="اكتب كلمتك لمستر عبدالفتاح قبل ما 2026 تخلص">
 <meta property="og:type" content="website">
-<meta name="description" content="اكتب رسالتك للمستر وشوف دورقه بيتملى، وبعدين اسحبها له قبل نهاية 2026">
+<meta name="description" content="اكتب رسالتك للمستر وشوف دورقه بيتملى، وبعدين ابعتها له قبل نهاية 2026">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet">
@@ -296,7 +296,7 @@ footer{position:relative;z-index:2;text-align:center;padding:26px 20px 36px;colo
     <div class="introtxt">
       <span class="eyebrow">💌 نهاية سنة 2026</span>
       <h1>اكتب لـ <span id="tn">مستر</span><br>وشوف دورقه بيتملى</h1>
-      <p class="lead">كل كلمة بتكتبها بتطير لجوه دورق المستر. وفي الآخر اسحب رسالتك له.</p>
+      <p class="lead">كل كلمة بتكتبها بتطير لجوه دورق المستر. وفي الآخر اضغط على الظرف وهيطير للمستر.</p>
       <div class="lab">
         <button type="button" class="giftbtn" id="giftbtn"><span>🎁</span> هدية المستر النهارده <span class="dot">1</span></button>
         <div class="coll" id="coll"><b>🔬 المستر عنده <em id="cn">0</em> من 7 تفاعلات سرية.. دوس عليه وشوف 👆</b></div>
@@ -370,11 +370,11 @@ footer{position:relative;z-index:2;text-align:center;padding:26px 20px 36px;colo
         <input type="text" id="hp" tabindex="-1" autocomplete="off" style="position:absolute;left:0;top:0;width:1px;height:1px;padding:0;border:0;opacity:0;pointer-events:none" aria-hidden="true">
 
         <div class="dock" id="dock">
-          <button type="button" class="chip off" id="chip" aria-disabled="true" aria-label="اسحب رسالتك لدورق المستر، أو اضغط Enter للإرسال"><span class="env">✉️</span><span class="ct" id="chipTxt">اكتب رسالتك الأول</span></button>
+          <button type="button" class="chip off" id="chip" aria-disabled="true" aria-label="اضغط لإرسال رسالتك للمستر"><span class="env">✉️</span><span class="ct" id="chipTxt">اكتب رسالتك الأول</span></button>
           <div class="arrows" aria-hidden="true"><span>⟵</span><span>⟵</span><span>⟵</span></div>
           <div class="tgt"><span>🧪</span>دورق المستر</div>
         </div>
-        <button type="button" class="alt" id="alt">أو اضغط هنا للإرسال</button>
+        
         <div class="err" id="err" role="alert"></div>
         <div class="demo" id="demo">⚠️ وضع تجريبي: لسه الإيميل ماتحطش في الملف، فالرسالة <b>مش هتتبعت</b> لأي حد.</div>
       </div>
@@ -588,7 +588,7 @@ function syncChip(){
   const ok = ready(); chip.classList.toggle('off', !ok); chip.setAttribute('aria-disabled', String(!ok));
   const t = msg.value.trim();
   const lim = innerWidth<=520 ? 13 : 20;
-  $('#chipTxt').textContent = ok ? '«' + (t.length>lim ? t.slice(0,lim)+'…' : t) + '»' : 'اكتب رسالتك الأول';
+  $('#chipTxt').textContent = ok ? 'اضغط لإرسال رسالتك 💌' : 'اكتب رسالتك الأول';
 }
 msg.addEventListener('input', e=>{
   if (state.sent) return;
@@ -600,7 +600,7 @@ msg.addEventListener('input', e=>{
   [[18,pick(SAY_PROG)],[45,pick(SAY_PROG)],[85,pick(SAY_PROG)],[130,'ده كلام يفرّح القلب ❤️'],[170,'الدورق قرّب يمتلي بحبكم! 💛']].forEach(([n,t])=>{
     if (len >= n && !milestones.has(n)){ milestones.add(n); if (!first) say(t); emit(5,'#mouth',.8); }
   });
-  if (len >= 12 && !hintShown){ hintShown = true; setTimeout(()=>say(innerWidth<=860 ? 'جاهزة؟ اسحبها للدورق 👆' : 'جاهزة؟ اسحبها للدورق ⬅️', 3200), 1500); }
+  if (len >= 12 && !hintShown){ hintShown = true; setTimeout(()=>say(innerWidth<=860 ? 'جاهزة؟ اضغطي على الظرف 💌' : 'جاهزة؟ اضغطي على الظرف 💌', 3200), 1500); }
   clearTimeout(idleT); idleT = setTimeout(()=>{ if (msg.value.length>0 && !state.sent) say(pick(SAY_IDLE), 2600); }, 5200);
 });
 
@@ -617,36 +617,8 @@ $('#moods').addEventListener('click', e=>{
 const hitEl = $('#fhit');
 let drag = null;
 const overFlask = (x,y)=>{ const r = hitEl.getBoundingClientRect(), p = 46; return x>r.left-p && x<r.right+p && y>r.top-p && y<r.bottom+p; };
-chip.addEventListener('pointerdown', e=>{
-  if (!ready() || state.busy || state.sent) return;
-  chip.setPointerCapture(e.pointerId);
-  drag = {id:e.pointerId, x0:e.clientX, y0:e.clientY, moved:false, hot:false};
-  chip.classList.add('drag'); document.body.style.userSelect = 'none';
-});
-chip.addEventListener('pointermove', e=>{
-  if (!drag || e.pointerId !== drag.id) return;
-  const dx = e.clientX-drag.x0, dy = e.clientY-drag.y0;
-  if (Math.abs(dx)+Math.abs(dy) > 6) drag.moved = true;
-  chip.style.transform = `translate(${dx}px,${dy}px) scale(1.1) rotate(${Math.max(-14,Math.min(14,dx*.04))}deg)`;
-  const hot = overFlask(e.clientX, e.clientY);
-  if (hot !== drag.hot){
-    drag.hot = hot; $('#teacher').classList.toggle('hot', hot); document.querySelector('.fglow').style.opacity = hot ? 1 : 0;
-    if (hot){ say('هاتها.. دي غالية عليا 🤲', 2000); pop(700,.07); emit(6,'#mouth',.7); }
-  }
-});
-function endDrag(e){
-  if (!drag || e.pointerId !== drag.id) return;
-  const d = drag; drag = null; chip.classList.remove('drag'); document.body.style.userSelect = '';
-  $('#teacher').classList.remove('hot'); document.querySelector('.fglow').style.opacity = 0;
-  if (e.type !== 'pointercancel' && d.hot){ deliver(); }
-  else {
-    chip.style.transform = '';
-    if (!d.moved && e.type==='pointerup') say(innerWidth<=860 ? 'اسحبها لحد الدورق 👆' : 'اسحبها لحد الدورق ⬅️', 2200);
-  }
-}
-chip.addEventListener('pointerup', endDrag); chip.addEventListener('pointercancel', endDrag);
+chip.addEventListener('click', ()=>{ if (ready() && !state.busy && !state.sent) deliver(); else if (!ready()){ $('#err').textContent = 'اكتب كلمتين على الأقل للمستر 💛'; msg.focus(); } });
 chip.addEventListener('keydown', e=>{ if ((e.key==='Enter' || e.key===' ') && ready()){ e.preventDefault(); deliver(); } });
-$('#alt').addEventListener('click', ()=>{ if (ready()) deliver(); else { $('#err').textContent = 'اكتب كلمتين على الأقل للمستر 💛'; msg.focus(); } });
 
 /* ---------- الإرسال ---------- */
 function spill(){
